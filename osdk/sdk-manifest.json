@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-abuse-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAbuse",
+  "ontologySha256": "062eee754e948da1d3d64d04b8906eb38cb92d22ed483eb59268adfc5ab22bf0",
+  "ontologyMetadataSha256": "d9953a6a2c0f17dcfe9584745da8ee3e18d60b0e220693737b37ff26337be95e",
+  "sdkTreeSha256": "6883de6be92a2429a0a728045a3eb2e77708442f12af4400ae1ecaf1faecea74",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "4b2c63cd3a24cc6643e2394cc34bd8b62a16c26756d0c92230a8c43f652080aa"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "4732c6b79549fdd8409b07e9f317499afaad2b81b6f62c3f090493170712f78a"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e7f56511809ce784dcadc0e12e524530b00b9589e3808d3f30845a19df9d909f"
+    },
+    {
+      "path": "sdk/ontology/actions/authorizeDispatch.ts",
+      "sha256": "4ee5f437264e3102ea94b145e5dd40b2e2edb410215e548bb2be7bd43cbfe7d0"
+    },
+    {
+      "path": "sdk/ontology/actions/collectEvidence.ts",
+      "sha256": "c99c1bf3e437dc33ba276242cf13cb461e3b116f22007f76fe783f43a7569ffe"
+    },
+    {
+      "path": "sdk/ontology/actions/dispatchTakedown.ts",
+      "sha256": "e0b8f64ded9d828e2969162a584a8438097ca101c277ffd6bf9eeaa19fe15410"
+    },
+    {
+      "path": "sdk/ontology/actions/draftTakedown.ts",
+      "sha256": "18f30894f7d27a7e4fcd693f10b84618c04b6b2a9ff7d6f6b0a608047020dffd"
+    },
+    {
+      "path": "sdk/ontology/actions/updateRateLimit.ts",
+      "sha256": "91a469dba4ef9ede871a95341a0ee35bcf8735aa219cb81e2bed91d3e2a541ab"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "45faeda4c6c208990a3de269b867881df9e1ced168c78adf3ff9cf52ed524f35"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "1f9f3f10e3eb46a179e85508c8142cfe2bdbc2353bce6d6d064954ee6adedb06"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorManifest.ts",
+      "sha256": "9cba00e74318c59269f27301ed534eada4ada422ead15e3ee9bba9e7fd08569e"
+    },
+    {
+      "path": "sdk/ontology/objects/ApprovalRecord.ts",
+      "sha256": "242b0194ab3b6683cb5e70ba8c8bbf15abc6d1d1d25c822bc606edc664bf05fa"
+    },
+    {
+      "path": "sdk/ontology/objects/EvidenceArtifact.ts",
+      "sha256": "11fe61bce92e1129092d3801038104d2deea63185615eb3c5a32a7397028132b"
+    },
+    {
+      "path": "sdk/ontology/objects/ImpersonationTarget.ts",
+      "sha256": "d83b6bf750511ad12a86163b925d0db30584b5b66f8a49d555853c5f24a439a2"
+    },
+    {
+      "path": "sdk/ontology/objects/RateLimitPolicy.ts",
+      "sha256": "55c538a766e6d6f92121d93d97c5fe1e69561a19428852de382fa5b95ca376ee"
+    },
+    {
+      "path": "sdk/ontology/objects/TakedownDraft.ts",
+      "sha256": "025d276841ad6821a9ec07c228e6e810e51a467544c2ef4dceaaaa67f11b26a7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
