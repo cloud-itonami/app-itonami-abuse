@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ApprovalRecord } from './ApprovalRecord.js';
+import type { RateLimitPolicy } from './RateLimitPolicy.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +19,48 @@ import type {
 
 export namespace ActorManifest {
   export type PropertyKeys =
-    | 'actorDid'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'didIdentity'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceBoundary'
     | 'governanceStatus'
-    | 'lastUpdatedAt'
+    | 'isRegistered'
+    | 'lastUpdated'
     | 'manifestVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly approvalRecords: $SingleLinkAccessor<ApprovalRecord>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly declaredPolicies: RateLimitPolicy.ObjectSet;
+    readonly governedActor: $SingleLinkAccessor<RateLimitPolicy>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorDid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorDid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DidIdentity'
+     */
+    readonly didIdentity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +94,33 @@ export namespace ActorManifest {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'IsRegistered'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly isRegistered: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastUpdated'
+     */
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ManifestVersion'
      */
-    readonly manifestVersion: $PropType['string'] | undefined;
+    readonly manifestVersion: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +163,7 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     strictProps: ActorManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorManifest';
-    description: "The canonical manifest defining the Abuse actor's identity, governance boundary, and operational constraints.";
+    description: 'Immutable identity and governance declaration for the abuse actor organ, binding DID identity to operational scope and authority limits.';
     displayName: 'Actor Manifest';
     icon: {
       type: 'blueprint';
@@ -139,13 +172,16 @@ export interface ActorManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      approvalRecords: $ObjectMetadata.Link<ApprovalRecord, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      declaredPolicies: $ObjectMetadata.Link<RateLimitPolicy, true>;
+      governedActor: $ObjectMetadata.Link<RateLimitPolicy, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +190,21 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorDid'
+       *   display name: 'CanonicalTargetId'
        */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DidIdentity'
+       */
+      didIdentity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +238,33 @@ export interface ActorManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'IsRegistered'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastUpdated'
+       */
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ManifestVersion'
        */
-      manifestVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

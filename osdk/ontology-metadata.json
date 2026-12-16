@@ -2,7 +2,7 @@
   "actionTypes": {
     "authorize-dispatch": {
       "apiName": "authorize-dispatch",
-      "description": "Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.",
+      "description": "Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.",
       "displayName": "Authorize Dispatch",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "approvalDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalDigest",
+          "required": false,
+          "typeClasses": []
+        },
         "approvedAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,21 +29,21 @@
           "required": true,
           "typeClasses": []
         },
-        "approverId": {
+        "approverIdentity": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ApproverId",
+          "displayName": "ApproverIdentity",
           "required": true,
           "typeClasses": []
         },
-        "auditHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuditHash",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -127,13 +136,31 @@
             }
           }
         },
-        "isApproved": {
+        "isEgressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsApproved",
+          "displayName": "IsEgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +187,7 @@
     },
     "collect-evidence": {
       "apiName": "collect-evidence",
-      "description": "Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.",
+      "description": "Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.",
       "displayName": "Collect Evidence",
       "operations": [
         {
@@ -169,13 +196,13 @@
         }
       ],
       "parameters": {
-        "artifactType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "collectedAt": {
@@ -184,6 +211,15 @@
           },
           "description": "",
           "displayName": "CollectedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -211,6 +247,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "evidenceType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceType",
           "required": true,
           "typeClasses": []
         },
@@ -285,6 +330,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourceUrl": {
           "dataType": {
             "type": "string"
@@ -318,7 +381,7 @@
     },
     "dispatch-takedown": {
       "apiName": "dispatch-takedown",
-      "description": "Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.",
+      "description": "Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.",
       "displayName": "Dispatch Takedown",
       "operations": [
         {
@@ -327,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -336,21 +408,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dispatchedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DispatchedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "draftText": {
+        "draftStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DraftText",
+          "displayName": "DraftStatus",
           "required": true,
           "typeClasses": []
         },
@@ -434,21 +497,39 @@
             }
           }
         },
-        "isAuthorized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAuthorized",
-          "required": false,
-          "typeClasses": []
-        },
-        "status": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetDomain",
           "required": true,
           "typeClasses": []
         },
@@ -476,7 +557,7 @@
     },
     "draft-takedown": {
       "apiName": "draft-takedown",
-      "description": "Create a new proposal-only takedown draft linked to supporting evidence and an impersonation target.",
+      "description": "Create a proposal-only TakedownDraft in DRAFT status, linking collected EvidenceArtifacts and the identified ImpersonationTarget.",
       "displayName": "Draft Takedown",
       "operations": [
         {
@@ -485,6 +566,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -494,21 +584,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dispatchedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DispatchedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "draftText": {
+        "draftStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DraftText",
+          "displayName": "DraftStatus",
           "required": true,
           "typeClasses": []
         },
@@ -592,21 +673,39 @@
             }
           }
         },
-        "isAuthorized": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAuthorized",
-          "required": false,
-          "typeClasses": []
-        },
-        "status": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetDomain",
           "required": true,
           "typeClasses": []
         },
@@ -634,7 +733,7 @@
     },
     "update-rate-limit": {
       "apiName": "update-rate-limit",
-      "description": "Modify the rate limit parameters on an active RateLimitPolicy.",
+      "description": "Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.",
       "displayName": "Update Rate Limit",
       "operations": [
         {
@@ -643,13 +742,13 @@
         }
       ],
       "parameters": {
-        "cooldownMinutes": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CooldownMinutes",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -658,6 +757,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentUsageCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CurrentUsageCount",
           "required": true,
           "typeClasses": []
         },
@@ -741,13 +849,13 @@
             }
           }
         },
-        "isActive": {
+        "isEnforced": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": true,
+          "displayName": "IsEnforced",
+          "required": false,
           "typeClasses": []
         },
         "maxDispatchesPerHour": {
@@ -757,6 +865,24 @@
           "description": "",
           "displayName": "MaxDispatchesPerHour",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -776,6 +902,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "windowStart": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "WindowStart",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.update-rate-limit",
@@ -784,117 +919,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-abuse under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorManifest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -903,12 +1030,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "approvalRecords",
+          "apiName": "governedActor",
           "cardinality": "ONE",
-          "displayName": "approvalRecords",
+          "displayName": "governedActor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ApprovalRecord.constrained-by-manifest.ActorManifest",
-          "objectTypeApiName": "ApprovalRecord",
+          "linkTypeRid": "ri.RateLimitPolicy.policy-governs-actor.ActorManifest",
+          "objectTypeApiName": "RateLimitPolicy",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "declaredPolicies",
+          "cardinality": "MANY",
+          "displayName": "declaredPolicies",
+          "linkTypeRid": "ri.ActorManifest.manifest-declares-policy.RateLimitPolicy",
+          "objectTypeApiName": "RateLimitPolicy",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.phishing-takedown-coordinator-to-repository-anchor.ActorManifest",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.phishing-takedown-coordinator-to-canonical-parent.ActorManifest",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -916,7 +1069,7 @@
         "aliases": [],
         "apiName": "ActorManifest",
         "datasources": [],
-        "description": "The canonical manifest defining the Abuse actor's identity, governance boundary, and operational constraints.",
+        "description": "Immutable identity and governance declaration for the abuse actor organ, binding DID identity to operational scope and authority limits.",
         "displayName": "Actor Manifest",
         "icon": {
           "color": "#2D72D2",
@@ -926,12 +1079,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actorDid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDid",
-            "rid": "ri.ActorManifest.actorDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorManifest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -944,6 +1097,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ActorManifest.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "didIdentity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DidIdentity",
+            "rid": "ri.ActorManifest.didIdentity",
             "status": {
               "type": "active"
             },
@@ -1010,12 +1175,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdatedAt": {
+          "isRegistered": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRegistered",
+            "rid": "ri.ActorManifest.isRegistered",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastUpdated": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdatedAt",
-            "rid": "ri.ActorManifest.lastUpdatedAt",
+            "displayName": "LastUpdated",
+            "rid": "ri.ActorManifest.lastUpdated",
             "status": {
               "type": "active"
             },
@@ -1024,10 +1201,34 @@
           },
           "manifestVersion": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
             "displayName": "ManifestVersion",
             "rid": "ri.ActorManifest.manifestVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorManifest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorManifest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1068,7 +1269,7 @@
     "ApprovalRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1077,20 +1278,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "takedownDraft",
-          "cardinality": "ONE",
-          "displayName": "takedownDraft",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TakedownDraft.requires-approval.ApprovalRecord",
-          "objectTypeApiName": "TakedownDraft",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "actorManifests",
+          "apiName": "authorizingApproval",
           "cardinality": "MANY",
-          "displayName": "actorManifests",
-          "linkTypeRid": "ri.ApprovalRecord.constrained-by-manifest.ActorManifest",
-          "objectTypeApiName": "ActorManifest",
+          "displayName": "authorizingApproval",
+          "linkTypeRid": "ri.ApprovalRecord.approval-authorizes-draft.TakedownDraft",
+          "objectTypeApiName": "TakedownDraft",
           "status": "ACTIVE"
         }
       ],
@@ -1098,7 +1290,7 @@
         "aliases": [],
         "apiName": "ApprovalRecord",
         "datasources": [],
-        "description": "An append-only audit record of an explicit authorization decision for an outward dispatch.",
+        "description": "Append-only audit record of explicit human or scoped-caller authorization for a takedown dispatch.",
         "displayName": "Approval Record",
         "icon": {
           "color": "#2D72D2",
@@ -1108,6 +1300,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "approvalDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ApprovalDigest",
+            "rid": "ri.ApprovalRecord.approvalDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "approvedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1120,24 +1324,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "approverId": {
+          "approverIdentity": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ApproverId",
-            "rid": "ri.ApprovalRecord.approverId",
+            "displayName": "ApproverIdentity",
+            "rid": "ri.ApprovalRecord.approverIdentity",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "auditHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuditHash",
-            "rid": "ri.ApprovalRecord.auditHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ApprovalRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1204,12 +1408,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isApproved": {
+          "isEgressPermitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsApproved",
-            "rid": "ri.ApprovalRecord.isApproved",
+            "displayName": "IsEgressPermitted",
+            "rid": "ri.ApprovalRecord.isEgressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ApprovalRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ApprovalRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1250,7 +1478,7 @@
     "EvidenceArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1259,10 +1487,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "takedownDrafts",
+          "apiName": "supportingEvidence",
           "cardinality": "MANY",
-          "displayName": "takedownDrafts",
-          "linkTypeRid": "ri.EvidenceArtifact.substantiates-takedown.TakedownDraft",
+          "displayName": "supportingEvidence",
+          "linkTypeRid": "ri.EvidenceArtifact.evidence-supports-draft.TakedownDraft",
           "objectTypeApiName": "TakedownDraft",
           "status": "ACTIVE"
         }
@@ -1271,7 +1499,7 @@
         "aliases": [],
         "apiName": "EvidenceArtifact",
         "datasources": [],
-        "description": "A collected piece of public infrastructure evidence used to substantiate a phishing or impersonation claim.",
+        "description": "Collected public infrastructure evidence supporting a phishing or impersonation takedown claim.",
         "displayName": "Evidence Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1281,12 +1509,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "artifactType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactType",
-            "rid": "ri.EvidenceArtifact.artifactType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1299,6 +1527,18 @@
             },
             "displayName": "CollectedAt",
             "rid": "ri.EvidenceArtifact.collectedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.EvidenceArtifact.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1341,6 +1581,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evidenceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceType",
+            "rid": "ri.EvidenceArtifact.evidenceType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1371,6 +1623,30 @@
             },
             "displayName": "IsVerified",
             "rid": "ri.EvidenceArtifact.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1423,7 +1699,7 @@
     "ImpersonationTarget": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1432,11 +1708,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "takedownDrafts",
+          "apiName": "targetingDrafts",
           "cardinality": "ONE",
-          "displayName": "takedownDrafts",
+          "displayName": "targetingDrafts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TakedownDraft.targets-impersonation.ImpersonationTarget",
+          "linkTypeRid": "ri.TakedownDraft.target-identified-by-draft.ImpersonationTarget",
           "objectTypeApiName": "TakedownDraft",
           "status": "ACTIVE"
         }
@@ -1445,7 +1721,7 @@
         "aliases": [],
         "apiName": "ImpersonationTarget",
         "datasources": [],
-        "description": "An entity or brand identified as being impersonated in phishing campaigns.",
+        "description": "Entity or domain identified as being impersonated by phishing infrastructure under investigation.",
         "displayName": "Impersonation Target",
         "icon": {
           "color": "#2D72D2",
@@ -1455,6 +1731,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ImpersonationTarget.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1503,12 +1791,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "firstObservedAt": {
+          "firstDetectedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "FirstObservedAt",
-            "rid": "ri.ImpersonationTarget.firstObservedAt",
+            "displayName": "FirstDetectedAt",
+            "rid": "ri.ImpersonationTarget.firstDetectedAt",
             "status": {
               "type": "active"
             },
@@ -1527,24 +1815,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jurisdictionCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JurisdictionCode",
-            "rid": "ri.ImpersonationTarget.jurisdictionCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ImpersonationTarget.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severityScore": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ImpersonationTarget.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "riskScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SeverityScore",
-            "rid": "ri.ImpersonationTarget.severityScore",
+            "displayName": "RiskScore",
+            "rid": "ri.ImpersonationTarget.riskScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetDomain",
+            "rid": "ri.ImpersonationTarget.targetDomain",
             "status": {
               "type": "active"
             },
@@ -1597,7 +1909,7 @@
     "RateLimitPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1606,12 +1918,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "takedownDraft",
+          "apiName": "governingPolicies",
+          "cardinality": "MANY",
+          "displayName": "governingPolicies",
+          "linkTypeRid": "ri.RateLimitPolicy.policy-governs-actor.ActorManifest",
+          "objectTypeApiName": "ActorManifest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "declaringManifest",
           "cardinality": "ONE",
-          "displayName": "takedownDraft",
+          "displayName": "declaringManifest",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TakedownDraft.governed-by-rate-limit.RateLimitPolicy",
-          "objectTypeApiName": "TakedownDraft",
+          "linkTypeRid": "ri.ActorManifest.manifest-declares-policy.RateLimitPolicy",
+          "objectTypeApiName": "ActorManifest",
           "status": "ACTIVE"
         }
       ],
@@ -1619,7 +1939,7 @@
         "aliases": [],
         "apiName": "RateLimitPolicy",
         "datasources": [],
-        "description": "A governance policy defining rate limits and constraints on outward dispatches.",
+        "description": "Configured rate-limiting policy governing outbound dispatch frequency for the abuse actor organ.",
         "displayName": "Rate Limit Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1629,12 +1949,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cooldownMinutes": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CooldownMinutes",
-            "rid": "ri.RateLimitPolicy.cooldownMinutes",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RateLimitPolicy.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1647,6 +1967,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.RateLimitPolicy.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentUsageCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CurrentUsageCount",
+            "rid": "ri.RateLimitPolicy.currentUsageCount",
             "status": {
               "type": "active"
             },
@@ -1701,12 +2033,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isEnforced": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.RateLimitPolicy.isActive",
+            "displayName": "IsEnforced",
+            "rid": "ri.RateLimitPolicy.isEnforced",
             "status": {
               "type": "active"
             },
@@ -1719,6 +2051,30 @@
             },
             "displayName": "MaxDispatchesPerHour",
             "rid": "ri.RateLimitPolicy.maxDispatchesPerHour",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RateLimitPolicy.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RateLimitPolicy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1748,6 +2104,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "windowStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "WindowStart",
+            "rid": "ri.RateLimitPolicy.windowStart",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.RateLimitPolicy",
@@ -1759,7 +2127,7 @@
     "TakedownDraft": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1768,36 +2136,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "supportingEvidence",
+          "apiName": "supportedDrafts",
           "cardinality": "ONE",
-          "displayName": "supportingEvidence",
+          "displayName": "supportedDrafts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EvidenceArtifact.substantiates-takedown.TakedownDraft",
+          "linkTypeRid": "ri.EvidenceArtifact.evidence-supports-draft.TakedownDraft",
           "objectTypeApiName": "EvidenceArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "impersonationTargets",
-          "cardinality": "MANY",
-          "displayName": "impersonationTargets",
-          "linkTypeRid": "ri.TakedownDraft.targets-impersonation.ImpersonationTarget",
-          "objectTypeApiName": "ImpersonationTarget",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "approvalRecords",
-          "cardinality": "MANY",
-          "displayName": "approvalRecords",
-          "linkTypeRid": "ri.TakedownDraft.requires-approval.ApprovalRecord",
+          "apiName": "authorizedDrafts",
+          "cardinality": "ONE",
+          "displayName": "authorizedDrafts",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ApprovalRecord.approval-authorizes-draft.TakedownDraft",
           "objectTypeApiName": "ApprovalRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "rateLimitPolicies",
+          "apiName": "targetImpersonation",
           "cardinality": "MANY",
-          "displayName": "rateLimitPolicies",
-          "linkTypeRid": "ri.TakedownDraft.governed-by-rate-limit.RateLimitPolicy",
-          "objectTypeApiName": "RateLimitPolicy",
+          "displayName": "targetImpersonation",
+          "linkTypeRid": "ri.TakedownDraft.target-identified-by-draft.ImpersonationTarget",
+          "objectTypeApiName": "ImpersonationTarget",
           "status": "ACTIVE"
         }
       ],
@@ -1805,7 +2166,7 @@
         "aliases": [],
         "apiName": "TakedownDraft",
         "datasources": [],
-        "description": "A proposal-only draft document prepared for a phishing or impersonation takedown request.",
+        "description": "Proposal-only draft of a takedown request against a phishing or impersonation target, pending explicit authorization.",
         "displayName": "Takedown Draft",
         "icon": {
           "color": "#2D72D2",
@@ -1815,6 +2176,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TakedownDraft.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1827,24 +2200,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dispatchedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DispatchedAt",
-            "rid": "ri.TakedownDraft.dispatchedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftText": {
+          "draftStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DraftText",
-            "rid": "ri.TakedownDraft.draftText",
+            "displayName": "DraftStatus",
+            "rid": "ri.TakedownDraft.draftStatus",
             "status": {
               "type": "active"
             },
@@ -1899,24 +2260,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAuthorized": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsAuthorized",
-            "rid": "ri.TakedownDraft.isAuthorized",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TakedownDraft.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.TakedownDraft.status",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TakedownDraft.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.TakedownDraft.statusLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetDomain",
+            "rid": "ri.TakedownDraft.targetDomain",
             "status": {
               "type": "active"
             },
@@ -1953,54 +2338,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "phishingTakedownCoordinatorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "phishingTakedownCoordinatorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.phishing-takedown-coordinator-to-repository-anchor.ActorManifest",
+          "objectTypeApiName": "ActorManifest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "phishingTakedownCoordinatorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "phishingTakedownCoordinatorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.phishing-takedown-coordinator-to-canonical-parent.ActorManifest",
+          "objectTypeApiName": "ActorManifest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAbuse",
-    "description": "Ontology for the Abuse organ of the Tamaki organism, which gathers public infrastructure evidence and prepares phishing or impersonation takedown drafts under proposal-only governance.",
-    "displayName": "Abuse Phishing Takedown Ontology",
+    "description": "Governed ontology for phishing and impersonation takedown coordination, covering evidence collection, draft preparation, approval, and rate-limited dispatch within the Tamaki organism boundary.",
+    "displayName": "Abuse Takedown Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-abuse-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace dispatchTakedown {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    dispatchedAt: {
-      displayName: 'DispatchedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    draftText: {
-      displayName: 'DraftText';
+    draftStatus: {
+      displayName: 'DraftStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,14 +53,26 @@ export namespace dispatchTakedown {
       nullable: false;
       type: 'string';
     };
-    isAuthorized: {
-      displayName: 'IsAuthorized';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    status: {
-      displayName: 'Status';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetDomain: {
+      displayName: 'TargetDomain';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,14 +92,14 @@ export namespace dispatchTakedown {
   };
 
   /**
-   * Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.
+   * Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dispatchedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly draftText: ActionParam.PrimitiveType<'string'>;
+    readonly draftStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +109,13 @@ export namespace dispatchTakedown {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAuthorized?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetDomain: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace dispatchTakedown {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.
+     * Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: dispatchTakedown.Params,
@@ -124,28 +140,30 @@ export namespace dispatchTakedown {
 }
 
 /**
- * Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.
+ * Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} dispatchedAt
- * @param {ActionParam.PrimitiveType<"string">} draftText
+ * @param {ActionParam.PrimitiveType<"string">} draftStatus
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAuthorized]
- * @param {ActionParam.PrimitiveType<"string">} status
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
+ * @param {ActionParam.PrimitiveType<"string">} targetDomain
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface dispatchTakedown extends ActionDefinition<dispatchTakedown.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'dispatchTakedown';
-    description: 'Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.';
+    description: 'Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.';
     displayName: 'Dispatch Takedown';
     modifiedEntities: {
       TakedownDraft: {

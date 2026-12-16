@@ -14,7 +14,9 @@ export {
   ActorManifest,
   ApprovalRecord,
   EvidenceArtifact,
+  RepositoryAnchor,
   ImpersonationTarget,
+  SekaiShushuDomain,
   RateLimitPolicy,
   TakedownDraft,
 } from './ontology/objects.js';

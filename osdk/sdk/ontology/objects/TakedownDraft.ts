@@ -2,9 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EvidenceArtifact } from './EvidenceArtifact.js';
-import type { ImpersonationTarget } from './ImpersonationTarget.js';
 import type { ApprovalRecord } from './ApprovalRecord.js';
-import type { RateLimitPolicy } from './RateLimitPolicy.js';
+import type { ImpersonationTarget } from './ImpersonationTarget.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,26 +19,33 @@ import type {
 
 export namespace TakedownDraft {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchedAt'
-    | 'draftText'
+    | 'draftStatus'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAuthorized'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
+    | 'targetDomain'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly approvalRecords: ApprovalRecord.ObjectSet;
-    readonly impersonationTargets: ImpersonationTarget.ObjectSet;
-    readonly rateLimitPolicies: RateLimitPolicy.ObjectSet;
-    readonly supportingEvidence: $SingleLinkAccessor<EvidenceArtifact>;
+    readonly authorizedDrafts: $SingleLinkAccessor<ApprovalRecord>;
+    readonly supportedDrafts: $SingleLinkAccessor<EvidenceArtifact>;
+    readonly targetImpersonation: ImpersonationTarget.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,15 +55,9 @@ export namespace TakedownDraft {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchedAt'
+     *   display name: 'DraftStatus'
      */
-    readonly dispatchedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DraftText'
-     */
-    readonly draftText: $PropType['string'] | undefined;
+    readonly draftStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +85,27 @@ export namespace TakedownDraft {
     /**
      *   property status: active
      *
-     *   display name: 'IsAuthorized'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAuthorized: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetDomain'
+     */
+    readonly targetDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,7 +148,7 @@ export interface TakedownDraft extends $ObjectTypeDefinition {
     strictProps: TakedownDraft.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TakedownDraft';
-    description: 'A proposal-only draft document prepared for a phishing or impersonation takedown request.';
+    description: 'Proposal-only draft of a takedown request against a phishing or impersonation target, pending explicit authorization.';
     displayName: 'Takedown Draft';
     icon: {
       type: 'blueprint';
@@ -145,21 +157,26 @@ export interface TakedownDraft extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      approvalRecords: $ObjectMetadata.Link<ApprovalRecord, true>;
-      impersonationTargets: $ObjectMetadata.Link<ImpersonationTarget, true>;
-      rateLimitPolicies: $ObjectMetadata.Link<RateLimitPolicy, true>;
-      supportingEvidence: $ObjectMetadata.Link<EvidenceArtifact, false>;
+      authorizedDrafts: $ObjectMetadata.Link<ApprovalRecord, false>;
+      supportedDrafts: $ObjectMetadata.Link<EvidenceArtifact, false>;
+      targetImpersonation: $ObjectMetadata.Link<ImpersonationTarget, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,15 +186,9 @@ export interface TakedownDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchedAt'
+       *   display name: 'DraftStatus'
        */
-      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DraftText'
-       */
-      draftText: $PropertyDef<'string', 'nullable', 'single'>;
+      draftStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,15 +216,27 @@ export interface TakedownDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAuthorized'
+       *   display name: 'OntologyVerificationState'
        */
-      isAuthorized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetDomain'
+       */
+      targetDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
