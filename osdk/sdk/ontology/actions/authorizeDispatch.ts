@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace authorizeDispatch {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    approvalDigest: {
+      displayName: 'ApprovalDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     approvedAt: {
       displayName: 'ApprovedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    approverId: {
-      displayName: 'ApproverId';
+    approverIdentity: {
+      displayName: 'ApproverIdentity';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    auditHash: {
-      displayName: 'AuditHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -59,11 +65,23 @@ export namespace authorizeDispatch {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +98,16 @@ export namespace authorizeDispatch {
   };
 
   /**
-   * Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.
+   * Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.
    */
   export interface Params {
+    readonly approvalDigest?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly approvedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly approverId: ActionParam.PrimitiveType<'string'>;
+    readonly approverIdentity: ActionParam.PrimitiveType<'string'>;
 
-    readonly auditHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,7 +119,11 @@ export namespace authorizeDispatch {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved: ActionParam.PrimitiveType<'boolean'>;
+    readonly isEgressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace authorizeDispatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.
+     * Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: authorizeDispatch.Params,
@@ -124,28 +148,31 @@ export namespace authorizeDispatch {
 }
 
 /**
- * Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.
+ * Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [approvalDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} approvedAt
- * @param {ActionParam.PrimitiveType<"string">} approverId
- * @param {ActionParam.PrimitiveType<"string">} [auditHash]
+ * @param {ActionParam.PrimitiveType<"string">} approverIdentity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isApproved
+ * @param {ActionParam.PrimitiveType<"boolean">} isEgressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface authorizeDispatch extends ActionDefinition<authorizeDispatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'authorizeDispatch';
-    description: 'Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.';
+    description: 'Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.';
     displayName: 'Authorize Dispatch';
     modifiedEntities: {
       ApprovalRecord: {

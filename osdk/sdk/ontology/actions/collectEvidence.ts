@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace collectEvidence {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactType: {
-      displayName: 'ArtifactType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     collectedAt: {
       displayName: 'CollectedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    contentDigest: {
+      displayName: 'ContentDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -37,6 +43,12 @@ export namespace collectEvidence {
     };
     entityId: {
       displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    evidenceType: {
+      displayName: 'EvidenceType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,6 +71,18 @@ export namespace collectEvidence {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     sourceUrl: {
       displayName: 'SourceUrl';
       multiplicity: false;
@@ -80,12 +104,14 @@ export namespace collectEvidence {
   };
 
   /**
-   * Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.
+   * Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.
    */
   export interface Params {
-    readonly artifactType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly collectedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly collectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,11 +119,17 @@ export namespace collectEvidence {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evidenceType: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace collectEvidence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.
+     * Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: collectEvidence.Params,
@@ -124,20 +156,24 @@ export namespace collectEvidence {
 }
 
 /**
- * Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.
+ * Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactType
- * @param {ActionParam.PrimitiveType<"timestamp">} collectedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [collectedAt]
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} evidenceType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +181,7 @@ export namespace collectEvidence {
 export interface collectEvidence extends ActionDefinition<collectEvidence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'collectEvidence';
-    description: 'Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.';
+    description: "Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.";
     displayName: 'Collect Evidence';
     modifiedEntities: {
       EvidenceArtifact: {

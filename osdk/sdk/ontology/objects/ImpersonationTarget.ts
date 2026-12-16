@@ -17,23 +17,32 @@ import type {
 
 export namespace ImpersonationTarget {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstObservedAt'
+    | 'firstDetectedAt'
     | 'governanceStatus'
-    | 'jurisdictionCode'
-    | 'severityScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'riskScore'
+    | 'targetDomain'
     | 'targetName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly takedownDrafts: $SingleLinkAccessor<TakedownDraft>;
+    readonly targetingDrafts: $SingleLinkAccessor<TakedownDraft>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,9 +70,9 @@ export namespace ImpersonationTarget {
     /**
      *   property status: active
      *
-     *   display name: 'FirstObservedAt'
+     *   display name: 'FirstDetectedAt'
      */
-    readonly firstObservedAt: $PropType['timestamp'] | undefined;
+    readonly firstDetectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,27 @@ export namespace ImpersonationTarget {
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeverityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severityScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiskScore'
+     */
+    readonly riskScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetDomain'
+     */
+    readonly targetDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface ImpersonationTarget extends $ObjectTypeDefinition {
     strictProps: ImpersonationTarget.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ImpersonationTarget';
-    description: 'An entity or brand identified as being impersonated in phishing campaigns.';
+    description: 'Entity or domain identified as being impersonated by phishing infrastructure under investigation.';
     displayName: 'Impersonation Target';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface ImpersonationTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      takedownDrafts: $ObjectMetadata.Link<TakedownDraft, false>;
+      targetingDrafts: $ObjectMetadata.Link<TakedownDraft, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +205,9 @@ export interface ImpersonationTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstObservedAt'
+       *   display name: 'FirstDetectedAt'
        */
-      firstObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      firstDetectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,27 @@ export interface ImpersonationTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeverityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      severityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiskScore'
+       */
+      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetDomain'
+       */
+      targetDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

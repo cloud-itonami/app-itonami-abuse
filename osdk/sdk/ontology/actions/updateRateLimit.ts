@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateRateLimit {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cooldownMinutes: {
-      displayName: 'CooldownMinutes';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentUsageCount: {
+      displayName: 'CurrentUsageCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,10 +53,10 @@ export namespace updateRateLimit {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isEnforced: {
+      displayName: 'IsEnforced';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     maxDispatchesPerHour: {
@@ -58,6 +64,18 @@ export namespace updateRateLimit {
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -71,15 +89,23 @@ export namespace updateRateLimit {
       nullable: false;
       type: 'string';
     };
+    windowStart: {
+      displayName: 'WindowStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
   };
 
   /**
-   * Modify the rate limit parameters on an active RateLimitPolicy.
+   * Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.
    */
   export interface Params {
-    readonly cooldownMinutes: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentUsageCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -89,19 +115,25 @@ export namespace updateRateLimit {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isEnforced?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly maxDispatchesPerHour: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly windowStart: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Modify the rate limit parameters on an active RateLimitPolicy.
+     * Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateRateLimit.Params,
@@ -116,27 +148,31 @@ export namespace updateRateLimit {
 }
 
 /**
- * Modify the rate limit parameters on an active RateLimitPolicy.
+ * Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} cooldownMinutes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} currentUsageCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEnforced]
  * @param {ActionParam.PrimitiveType<"integer">} maxDispatchesPerHour
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} windowStart
  */
 export interface updateRateLimit extends ActionDefinition<updateRateLimit.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateRateLimit';
-    description: 'Modify the rate limit parameters on an active RateLimitPolicy.';
+    description: 'Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.';
     displayName: 'Update Rate Limit';
     modifiedEntities: {
       RateLimitPolicy: {

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,73 +34,145 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-abuse under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objActorManifest = defineObject({
+  apiName: "ActorManifest",
+  displayName: "Actor Manifest",
+  pluralDisplayName: "Actor Manifests",
+  description: "Immutable identity and governance declaration for the abuse actor organ, binding DID identity to operational scope and authority limits.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    didIdentity: str(),
+    governanceBoundary: str(),
+    manifestVersion: int(),
+    isRegistered: bool(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objEvidenceArtifact = defineObject({
   apiName: "EvidenceArtifact",
   displayName: "Evidence Artifact",
   pluralDisplayName: "Evidence Artifacts",
-  description: "A collected piece of public infrastructure evidence used to substantiate a phishing or impersonation claim.",
+  description: "Collected public infrastructure evidence supporting a phishing or impersonation takedown claim.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sourceUrl: str(),
+    evidenceType: str(),
+    contentDigest: str(),
     collectedAt: ts(),
-    artifactType: str(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,43 +182,22 @@ export const objTakedownDraft = defineObject({
   apiName: "TakedownDraft",
   displayName: "Takedown Draft",
   pluralDisplayName: "Takedown Drafts",
-  description: "A proposal-only draft document prepared for a phishing or impersonation takedown request.",
+  description: "Proposal-only draft of a takedown request against a phishing or impersonation target, pending explicit authorization.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    draftText: str(),
-    status: str(),
-    dispatchedAt: ts(),
-    isAuthorized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objImpersonationTarget = defineObject({
-  apiName: "ImpersonationTarget",
-  displayName: "Impersonation Target",
-  pluralDisplayName: "Impersonation Targets",
-  description: "An entity or brand identified as being impersonated in phishing campaigns.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    targetName: str(),
-    jurisdictionCode: str(),
-    firstObservedAt: ts(),
-    severityScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    targetDomain: str(),
+    draftStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,20 +207,23 @@ export const objApprovalRecord = defineObject({
   apiName: "ApprovalRecord",
   displayName: "Approval Record",
   pluralDisplayName: "Approval Records",
-  description: "An append-only audit record of an explicit authorization decision for an outward dispatch.",
+  description: "Append-only audit record of explicit human or scoped-caller authorization for a takedown dispatch.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    approverId: str(),
+    approverIdentity: str(),
     approvedAt: ts(),
-    isApproved: bool(),
-    auditHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEgressPermitted: bool(),
+    approvalDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,60 +233,58 @@ export const objRateLimitPolicy = defineObject({
   apiName: "RateLimitPolicy",
   displayName: "Rate Limit Policy",
   pluralDisplayName: "Rate Limit Policys",
-  description: "A governance policy defining rate limits and constraints on outward dispatches.",
+  description: "Configured rate-limiting policy governing outbound dispatch frequency for the abuse actor organ.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     maxDispatchesPerHour: int(),
-    cooldownMinutes: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentUsageCount: int(),
+    windowStart: ts(),
+    isEnforced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorManifest = defineObject({
-  apiName: "ActorManifest",
-  displayName: "Actor Manifest",
-  pluralDisplayName: "Actor Manifests",
-  description: "The canonical manifest defining the Abuse actor's identity, governance boundary, and operational constraints.",
+export const objImpersonationTarget = defineObject({
+  apiName: "ImpersonationTarget",
+  displayName: "Impersonation Target",
+  pluralDisplayName: "Impersonation Targets",
+  description: "Entity or domain identified as being impersonated by phishing infrastructure under investigation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    actorDid: str(),
-    governanceBoundary: str(),
-    manifestVersion: str(),
-    lastUpdatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    targetName: str(),
+    targetDomain: str(),
+    riskScore: dbl(),
+    firstDetectedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSubstantiatesTakedown = defineLink({
-  apiName: "substantiatesTakedown",
+export const linkEvidenceSupportsDraft = defineLink({
+  apiName: "evidenceSupportsDraft",
   one: {
     object: objEvidenceArtifact,
-    metadata: {
-      apiName: "takedownDrafts",
-      displayName: "takedownDrafts",
-      pluralDisplayName: "takedownDrafts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objTakedownDraft,
     metadata: {
       apiName: "supportingEvidence",
       displayName: "supportingEvidence",
@@ -237,112 +292,167 @@ export const linkSubstantiatesTakedown = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTargetsImpersonation = defineLink({
-  apiName: "targetsImpersonation",
-  one: {
+  toMany: {
     object: objTakedownDraft,
     metadata: {
-      apiName: "impersonationTargets",
-      displayName: "impersonationTargets",
-      pluralDisplayName: "impersonationTargets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objImpersonationTarget,
-    metadata: {
-      apiName: "takedownDrafts",
-      displayName: "takedownDrafts",
-      pluralDisplayName: "takedownDrafts",
+      apiName: "supportedDrafts",
+      displayName: "supportedDrafts",
+      pluralDisplayName: "supportedDrafts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRequiresApproval = defineLink({
-  apiName: "requiresApproval",
+export const linkApprovalAuthorizesDraft = defineLink({
+  apiName: "approvalAuthorizesDraft",
   one: {
-    object: objTakedownDraft,
-    metadata: {
-      apiName: "approvalRecords",
-      displayName: "approvalRecords",
-      pluralDisplayName: "approvalRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objApprovalRecord,
     metadata: {
-      apiName: "takedownDraft",
-      displayName: "takedownDraft",
-      pluralDisplayName: "takedownDraft",
+      apiName: "authorizingApproval",
+      displayName: "authorizingApproval",
+      pluralDisplayName: "authorizingApproval",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objTakedownDraft,
+    metadata: {
+      apiName: "authorizedDrafts",
+      displayName: "authorizedDrafts",
+      pluralDisplayName: "authorizedDrafts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernedByRateLimit = defineLink({
-  apiName: "governedByRateLimit",
+export const linkPolicyGovernsActor = defineLink({
+  apiName: "policyGovernsActor",
   one: {
-    object: objTakedownDraft,
-    metadata: {
-      apiName: "rateLimitPolicies",
-      displayName: "rateLimitPolicies",
-      pluralDisplayName: "rateLimitPolicies",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objRateLimitPolicy,
     metadata: {
-      apiName: "takedownDraft",
-      displayName: "takedownDraft",
-      pluralDisplayName: "takedownDraft",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkConstrainedByManifest = defineLink({
-  apiName: "constrainedByManifest",
-  one: {
-    object: objApprovalRecord,
-    metadata: {
-      apiName: "actorManifests",
-      displayName: "actorManifests",
-      pluralDisplayName: "actorManifests",
+      apiName: "governingPolicies",
+      displayName: "governingPolicies",
+      pluralDisplayName: "governingPolicies",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objActorManifest,
     metadata: {
-      apiName: "approvalRecords",
-      displayName: "approvalRecords",
-      pluralDisplayName: "approvalRecords",
+      apiName: "governedActor",
+      displayName: "governedActor",
+      pluralDisplayName: "governedActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkTargetIdentifiedByDraft = defineLink({
+  apiName: "targetIdentifiedByDraft",
+  one: {
+    object: objTakedownDraft,
+    metadata: {
+      apiName: "targetImpersonation",
+      displayName: "targetImpersonation",
+      pluralDisplayName: "targetImpersonation",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objImpersonationTarget,
+    metadata: {
+      apiName: "targetingDrafts",
+      displayName: "targetingDrafts",
+      pluralDisplayName: "targetingDrafts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkManifestDeclaresPolicy = defineLink({
+  apiName: "manifestDeclaresPolicy",
+  one: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "declaredPolicies",
+      displayName: "declaredPolicies",
+      pluralDisplayName: "declaredPolicies",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRateLimitPolicy,
+    metadata: {
+      apiName: "declaringManifest",
+      displayName: "declaringManifest",
+      pluralDisplayName: "declaringManifest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "phishingTakedownCoordinatorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "phishingTakedownCoordinatorGovernedRecords",
+      displayName: "phishingTakedownCoordinatorGovernedRecords",
+      pluralDisplayName: "phishingTakedownCoordinatorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "phishingTakedownCoordinatorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "phishingTakedownCoordinatorDomainItems",
+      displayName: "phishingTakedownCoordinatorDomainItems",
+      pluralDisplayName: "phishingTakedownCoordinatorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCollectEvidence = defineCreateObjectAction({
   objectType: objEvidenceArtifact,
   apiName: "collect-evidence",
   displayName: "Collect Evidence",
-  description: "Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact.",
+  description: "Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     sourceUrl: reqStr(),
-    collectedAt: reqTs(),
-    artifactType: reqStr(),
+    evidenceType: reqStr(),
+    contentDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -355,13 +465,13 @@ export const actionDraftTakedown = defineCreateObjectAction({
   objectType: objTakedownDraft,
   apiName: "draft-takedown",
   displayName: "Draft Takedown",
-  description: "Create a new proposal-only takedown draft linked to supporting evidence and an impersonation target.",
+  description: "Create a proposal-only TakedownDraft in DRAFT status, linking collected EvidenceArtifacts and the identified ImpersonationTarget.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    draftText: reqStr(),
-    status: reqStr(),
-    dispatchedAt: reqTs(),
+    targetDomain: reqStr(),
+    draftStatus: reqStr(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,13 +484,13 @@ export const actionAuthorizeDispatch = defineCreateObjectAction({
   objectType: objApprovalRecord,
   apiName: "authorize-dispatch",
   displayName: "Authorize Dispatch",
-  description: "Record an explicit authorization decision for an outward dispatch, enforcing the approval gate.",
+  description: "Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    approverId: reqStr(),
+    approverIdentity: reqStr(),
     approvedAt: reqTs(),
-    isApproved: reqBool(),
+    isEgressPermitted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -393,13 +503,13 @@ export const actionDispatchTakedown = defineCreateObjectAction({
   objectType: objTakedownDraft,
   apiName: "dispatch-takedown",
   displayName: "Dispatch Takedown",
-  description: "Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks.",
+  description: "Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    draftText: reqStr(),
-    status: reqStr(),
-    dispatchedAt: reqTs(),
+    targetDomain: reqStr(),
+    draftStatus: reqStr(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -412,13 +522,13 @@ export const actionUpdateRateLimit = defineCreateObjectAction({
   objectType: objRateLimitPolicy,
   apiName: "update-rate-limit",
   displayName: "Update Rate Limit",
-  description: "Modify the rate limit parameters on an active RateLimitPolicy.",
+  description: "Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     maxDispatchesPerHour: reqInt(),
-    cooldownMinutes: reqInt(),
-    isActive: reqBool(),
+    currentUsageCount: reqInt(),
+    windowStart: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

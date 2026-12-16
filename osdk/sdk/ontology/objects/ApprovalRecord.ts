@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { TakedownDraft } from './TakedownDraft.js';
-import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,32 @@ import type {
 
 export namespace ApprovalRecord {
   export type PropertyKeys =
+    | 'approvalDigest'
     | 'approvedAt'
-    | 'approverId'
-    | 'auditHash'
+    | 'approverIdentity'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
+    | 'isEgressPermitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actorManifests: ActorManifest.ObjectSet;
-    readonly takedownDraft: $SingleLinkAccessor<TakedownDraft>;
+    readonly authorizingApproval: TakedownDraft.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ApprovalDigest'
+     */
+    readonly approvalDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,15 +52,15 @@ export namespace ApprovalRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ApproverId'
+     *   display name: 'ApproverIdentity'
      */
-    readonly approverId: $PropType['string'] | undefined;
+    readonly approverIdentity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AuditHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly auditHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +94,21 @@ export namespace ApprovalRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface ApprovalRecord extends $ObjectTypeDefinition {
     strictProps: ApprovalRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ApprovalRecord';
-    description: 'An append-only audit record of an explicit authorization decision for an outward dispatch.';
+    description: 'Append-only audit record of explicit human or scoped-caller authorization for a takedown dispatch.';
     displayName: 'Approval Record';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,24 @@ export interface ApprovalRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorManifests: $ObjectMetadata.Link<ActorManifest, true>;
-      takedownDraft: $ObjectMetadata.Link<TakedownDraft, false>;
+      authorizingApproval: $ObjectMetadata.Link<TakedownDraft, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ApprovalDigest'
+       */
+      approvalDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,15 +187,15 @@ export interface ApprovalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ApproverId'
+       *   display name: 'ApproverIdentity'
        */
-      approverId: $PropertyDef<'string', 'nullable', 'single'>;
+      approverIdentity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AuditHash'
+       *   display name: 'CanonicalTargetId'
        */
-      auditHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +229,21 @@ export interface ApprovalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'IsEgressPermitted'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

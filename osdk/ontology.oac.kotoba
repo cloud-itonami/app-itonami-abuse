@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-abuse")
   (:iri-base "https://itonami.cloud/ns/phishing-takedown-coordinator#")
-
-  (class :phishing-takedown-coordinator/EvidenceArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
-    (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/sourceUrl :phishing-takedown-coordinator/collectedAt :phishing-takedown-coordinator/artifactType :phishing-takedown-coordinator/isVerified])
-    (:invariant "Every EvidenceArtifact must have a non-empty sourceUrl and a collectedAt timestamp; isVerified must be true before the artifact participates")
-    (:meaning "Enforces that every EvidenceArtifact carries a verifiable source and collection timestamp before it can be linked to a TakedownDraft."))
-
-  (class :phishing-takedown-coordinator/TakedownDraft
-    (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
-    (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/draftText :phishing-takedown-coordinator/status :phishing-takedown-coordinator/dispatchedAt :phishing-takedown-coordinator/isAuthorized])
-    (:invariant "A TakedownDraft with status 'dispatched' must have at least one ApprovalRecord where isApproved is true and approvedAt precedes dispatchedAt")
-    (:meaning "Guarantees that no TakedownDraft can transition to dispatched status without a corresponding authorized ApprovalRecord."))
-
-  (class :phishing-takedown-coordinator/ImpersonationTarget
-    (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
-    (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/targetName :phishing-takedown-coordinator/jurisdictionCode :phishing-takedown-coordinator/firstObservedAt :phishing-takedown-coordinator/severityScore])
-    (:invariant "The count of TakedownDrafts with status 'dispatched' within any rolling hour must not exceed maxDispatchesPerHour of the active RateLimitPol")
-    (:meaning "Ensures that dispatch frequency never exceeds the configured RateLimitPolicy for the active governance window."))
-
-  (class :phishing-takedown-coordinator/ApprovalRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
-    (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/approverId :phishing-takedown-coordinator/approvedAt :phishing-takedown-coordinator/isApproved :phishing-takedown-coordinator/auditHash])
-    (:invariant "Every ApprovalRecord must link to an ActorManifest whose actorDid equals 'did:web:abuse.etzhayyim.com' and whose governanceBoundary is non-e")
-    (:meaning "Confirms that all governance actions are constrained by the ActorManifest's declared governance boundary and that the actor identity matches"))
-
-  (class :phishing-takedown-coordinator/RateLimitPolicy
-    (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
-    (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/maxDispatchesPerHour :phishing-takedown-coordinator/cooldownMinutes :phishing-takedown-coordinator/isActive])
-    (:invariant "A TakedownDraft must never have isAuthorized set to true unless a corresponding ApprovalRecord exists with isApproved equal to true.")
-    (:meaning "Enforces that no TakedownDraft is ever considered final or executed without explicit human or scoped-caller authorization."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :phishing-takedown-coordinator/ActorManifest
     (:extends [:kotoba/Resource])
-    (:implements [:phishing-takedown-coordinator/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :phishing-takedown-coordinator/entityId)
-    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/actorDid :phishing-takedown-coordinator/governanceBoundary :phishing-takedown-coordinator/manifestVersion :phishing-takedown-coordinator/lastUpdatedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The canonical manifest defining the Abuse actor's identity, governance boundary, and operational constraints."))
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/didIdentity :phishing-takedown-coordinator/governanceBoundary :phishing-takedown-coordinator/manifestVersion :phishing-takedown-coordinator/isRegistered :phishing-takedown-coordinator/lastUpdated])
+    (:invariant "Every ActionType invocation must resolve to an ActorManifest whose governanceBoundary is active and whose isRegistered is true.")
+    (:meaning "Enforces that no action may bypass the Tamaki governance boundary declared in the ActorManifest."))
 
-  (relation :phishing-takedown-coordinator/substantiatesTakedown
+  (class :phishing-takedown-coordinator/EvidenceArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :phishing-takedown-coordinator/entityId)
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/sourceUrl :phishing-takedown-coordinator/evidenceType :phishing-takedown-coordinator/contentDigest :phishing-takedown-coordinator/collectedAt :phishing-takedown-coordinator/isVerified])
+    (:invariant "A TakedownDraft with draftStatus equal to DISPATCHED must have at least one linked ApprovalRecord with isEgressPermitted true and approvedAt")
+    (:meaning "Ensures no TakedownDraft can reach DISPATCHED status without a valid ApprovalRecord."))
+
+  (class :phishing-takedown-coordinator/TakedownDraft
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :phishing-takedown-coordinator/entityId)
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/targetDomain :phishing-takedown-coordinator/draftStatus :phishing-takedown-coordinator/statusLabel])
+    (:invariant "When RateLimitPolicy.isEnforced is true, the sum of TakedownDrafts with draftStatus DISPATCHED within the current windowStart must not excee")
+    (:meaning "Guarantees that outbound dispatches never exceed the configured rate limit."))
+
+  (class :phishing-takedown-coordinator/ApprovalRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :phishing-takedown-coordinator/entityId)
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/approverIdentity :phishing-takedown-coordinator/approvedAt :phishing-takedown-coordinator/isEgressPermitted :phishing-takedown-coordinator/approvalDigest])
+    (:invariant "Every EvidenceArtifact linked to a TakedownDraft must have isVerified equal to true and a non-empty contentDigest.")
+    (:meaning "Prevents unverified evidence from supporting a takedown draft."))
+
+  (class :phishing-takedown-coordinator/RateLimitPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :phishing-takedown-coordinator/entityId)
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/maxDispatchesPerHour :phishing-takedown-coordinator/currentUsageCount :phishing-takedown-coordinator/windowStart :phishing-takedown-coordinator/isEnforced])
+    (:invariant "A TakedownDraft cannot transition from DRAFT or PENDING_APPROVAL to DISPATCHED without an intervening authorize-dispatch action producing a")
+    (:meaning "Ensures the abuse actor never independently executes a takedown without explicit authorization."))
+
+  (class :phishing-takedown-coordinator/ImpersonationTarget
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :phishing-takedown-coordinator/entityId)
+    (:required [:phishing-takedown-coordinator/entityId :phishing-takedown-coordinator/targetName :phishing-takedown-coordinator/targetDomain :phishing-takedown-coordinator/riskScore :phishing-takedown-coordinator/firstDetectedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Entity or domain identified as being impersonated by phishing infrastructure under investigation."))
+
+  (relation :phishing-takedown-coordinator/evidenceSupportsDraft
     (:from :phishing-takedown-coordinator/EvidenceArtifact)
     (:to :phishing-takedown-coordinator/TakedownDraft)
     (:foreign-key :phishing-takedown-coordinator/entityId))
 
-  (relation :phishing-takedown-coordinator/targetsImpersonation
+  (relation :phishing-takedown-coordinator/approvalAuthorizesDraft
+    (:from :phishing-takedown-coordinator/ApprovalRecord)
+    (:to :phishing-takedown-coordinator/TakedownDraft)
+    (:foreign-key :phishing-takedown-coordinator/entityId))
+
+  (relation :phishing-takedown-coordinator/policyGovernsActor
+    (:from :phishing-takedown-coordinator/RateLimitPolicy)
+    (:to :phishing-takedown-coordinator/ActorManifest)
+    (:foreign-key :phishing-takedown-coordinator/entityId))
+
+  (relation :phishing-takedown-coordinator/targetIdentifiedByDraft
     (:from :phishing-takedown-coordinator/TakedownDraft)
     (:to :phishing-takedown-coordinator/ImpersonationTarget)
     (:foreign-key :phishing-takedown-coordinator/entityId))
 
-  (relation :phishing-takedown-coordinator/requiresApproval
-    (:from :phishing-takedown-coordinator/TakedownDraft)
-    (:to :phishing-takedown-coordinator/ApprovalRecord)
-    (:foreign-key :phishing-takedown-coordinator/entityId))
-
-  (relation :phishing-takedown-coordinator/governedByRateLimit
-    (:from :phishing-takedown-coordinator/TakedownDraft)
+  (relation :phishing-takedown-coordinator/manifestDeclaresPolicy
+    (:from :phishing-takedown-coordinator/ActorManifest)
     (:to :phishing-takedown-coordinator/RateLimitPolicy)
     (:foreign-key :phishing-takedown-coordinator/entityId))
 
-  (relation :phishing-takedown-coordinator/constrainedByManifest
-    (:from :phishing-takedown-coordinator/ApprovalRecord)
-    (:to :phishing-takedown-coordinator/ActorManifest)
-    (:foreign-key :phishing-takedown-coordinator/entityId))
+  (cross-relation :phishing-takedown-coordinator/phishingTakedownCoordinatorToRepositoryAnchor
+    (:from :phishing-takedown-coordinator/ActorManifest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :phishing-takedown-coordinator/repositoryAnchorId))
+
+  (cross-relation :phishing-takedown-coordinator/phishingTakedownCoordinatorToCanonicalParent
+    (:from :phishing-takedown-coordinator/ActorManifest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :phishing-takedown-coordinator/canonicalTargetId))
 
   (action :phishing-takedown-coordinator/collect-evidence
     (:target :phishing-takedown-coordinator/EvidenceArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Gather a new piece of public infrastructure evidence and record it as an EvidenceArtifact."))
+    (:meaning "Gather public infrastructure evidence (DNS, SSL, WHOIS, content hash) and create a new EvidenceArtifact record bound to the actor's governance scope."))
 
   (action :phishing-takedown-coordinator/draft-takedown
     (:target :phishing-takedown-coordinator/TakedownDraft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new proposal-only takedown draft linked to supporting evidence and an impersonation target."))
+    (:meaning "Create a proposal-only TakedownDraft in DRAFT status, linking collected EvidenceArtifacts and the identified ImpersonationTarget."))
 
   (action :phishing-takedown-coordinator/authorize-dispatch
     (:target :phishing-takedown-coordinator/ApprovalRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record an explicit authorization decision for an outward dispatch, enforcing the approval gate."))
+    (:meaning "Record an explicit human or scoped-caller authorization, creating an append-only ApprovalRecord that transitions the linked TakedownDraft from PENDING_APPROVAL to AUTHORIZED."))
 
   (action :phishing-takedown-coordinator/dispatch-takedown
     (:target :phishing-takedown-coordinator/TakedownDraft)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a previously authorized takedown draft as dispatched, subject to rate-limit and audit checks."))
+    (:meaning "Execute an authorized takedown dispatch, transitioning the TakedownDraft to DISPATCHED status while enforcing rate-limit and egress-permitted checks."))
 
   (action :phishing-takedown-coordinator/update-rate-limit
     (:target :phishing-takedown-coordinator/RateLimitPolicy)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Modify the rate limit parameters on an active RateLimitPolicy."))
+    (:meaning "Modify the maxDispatchesPerHour threshold or toggle enforcement on an existing RateLimitPolicy record."))
 
 )

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TakedownDraft } from './TakedownDraft.js';
+import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,34 +17,45 @@ import type {
 
 export namespace RateLimitPolicy {
   export type PropertyKeys =
-    | 'cooldownMinutes'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentUsageCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isEnforced'
     | 'maxDispatchesPerHour'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'windowStart';
 
   export interface Links {
-    readonly takedownDraft: $SingleLinkAccessor<TakedownDraft>;
+    readonly declaringManifest: $SingleLinkAccessor<ActorManifest>;
+    readonly governingPolicies: ActorManifest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CooldownMinutes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cooldownMinutes: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentUsageCount'
+     */
+    readonly currentUsageCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +83,27 @@ export namespace RateLimitPolicy {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsEnforced'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isEnforced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MaxDispatchesPerHour'
      */
     readonly maxDispatchesPerHour: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,6 +116,12 @@ export namespace RateLimitPolicy {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WindowStart'
+     */
+    readonly windowStart: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +152,7 @@ export interface RateLimitPolicy extends $ObjectTypeDefinition {
     strictProps: RateLimitPolicy.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RateLimitPolicy';
-    description: 'A governance policy defining rate limits and constraints on outward dispatches.';
+    description: 'Configured rate-limiting policy governing outbound dispatch frequency for the abuse actor organ.';
     displayName: 'Rate Limit Policy';
     icon: {
       type: 'blueprint';
@@ -132,13 +161,14 @@ export interface RateLimitPolicy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      takedownDraft: $ObjectMetadata.Link<TakedownDraft, false>;
+      declaringManifest: $ObjectMetadata.Link<ActorManifest, false>;
+      governingPolicies: $ObjectMetadata.Link<ActorManifest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,15 +177,21 @@ export interface RateLimitPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CooldownMinutes'
+       *   display name: 'CanonicalTargetId'
        */
-      cooldownMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentUsageCount'
+       */
+      currentUsageCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +219,27 @@ export interface RateLimitPolicy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsEnforced'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MaxDispatchesPerHour'
        */
       maxDispatchesPerHour: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,6 +252,12 @@ export interface RateLimitPolicy extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WindowStart'
+       */
+      windowStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.RateLimitPolicy';
     status: 'ACTIVE';
